@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carbon Detectives: Discover the Three Families</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#12202b;--mut:#5a6b78;--line:#cdd9e1;--c:#1f2a33;--h:#e7eef3;--a:#2f6fde;--e:#12875a;--y:#d6296a;--ok:#12875a;--bad:#c4361f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1820;--card:#17232d;--ink:#e8f0f5;--mut:#93a7b5;--line:#2c3e4b;--c:#050a0e;--h:#dfe9f0;--a:#6c9bff;--e:#3fcf94;--y:#ff5c97}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+main{max-width:780px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.05;margin:6px 0 4px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 6px;font-weight:800}p{margin:6px 0}.mut{color:var(--mut)}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.bar button{padding:6px 2px;font-size:13px;border-radius:8px;border-width:2px;background:var(--card)}.bar .on{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:600;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+svg{width:100%;height:auto;display:block}.hand{cursor:pointer}
+.big{font-size:42px;font-weight:800;text-align:center;margin:10px 0}
+.msg{min-height:24px;font-weight:600}.good{color:var(--ok)}.warn{color:var(--bad)}
+.fact{border-left:6px solid var(--y);padding:6px 12px;background:var(--bg);border-radius:6px;margin:8px 0}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.badge{border:2px dashed var(--line);border-radius:10px;padding:8px;text-align:center;font-size:14px;color:var(--mut)}.badge.got{border-style:solid;color:var(--ink);background:var(--card)}
+table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:2px solid var(--line);padding:6px;text-align:center}
+td input{width:60px;font:inherit;font-weight:700;text-align:center;padding:5px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}
+.tubes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:12px 0}
+.tube{width:60px;height:130px;margin:0 auto 8px;border:3px solid var(--ink);border-radius:0 0 30px 30px;overflow:hidden;display:flex;align-items:flex-end}
+.liq{width:100%;height:80%;background:#ff8a1f;transition:background 1.8s}.liq.clr{background:transparent}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.liq{transition:none}.shake{animation:none}}
+</style></head><body><main>
+<h1>Carbon Detectives</h1>
+<p class="mut">Discover what alkanes, alkenes and alkynes are by solving the clues yourself.</p>
+<div class="bar" id="bar"></div>
+<div id="stage"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const COL=['','var(--a)','var(--e)','var(--y)'],FAM=['','alkane','alkene','alkyne'];
+const NAMES=['Hydrocarbons','Hands','Pattern','Test','Check'];
+const S={step:0,found:{},hs:0,fill:{},k:1};
+function show(i){S.step=i;document.querySelector('#bar').innerHTML=NAMES.map((n,j)=>`<button class="${j==i?'on':''}" data-j="${j}">${n}</button>`).join('');
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>show(+b.dataset.j));[c1,c2,c3,c4,c5][i]();window.scrollTo(0,0)}
+
+/* 1: What is a hydrocarbon */
+const SORT=[['CH₄',1,'Only carbon and hydrogen.'],['CO₂',0,'It has oxygen, so no.'],['C₂H₆',1,'Only carbon and hydrogen.'],['H₂O',0,'No carbon at all.'],['C₂H₅OH',0,'It has an oxygen atom.'],['C₃H₆',1,'Only carbon and hydrogen.']];
+function c1(){S.q=0;S.sc=0;sort()}
+function sort(){const i=S.q;
+if(i>=SORT.length){$('#stage').innerHTML=`<div class="card"><h2>Clue solved</h2><div class="fact"><b>A hydrocarbon contains only carbon and hydrogen.</b> Scored ${S.sc}/${SORT.length}.</div>
+<p>Carbon can join into thousands of different hydrocarbons. Today we meet the three families that fuel your stove, ripen your fruit and weld steel.</p><button class="go" id="nx">Next: how carbon holds hands</button></div>`;$('#nx').onclick=()=>show(1);return}
+$('#stage').innerHTML=`<div class="card"><h2>Is it a hydrocarbon?</h2>
+<p class="mut">${i==0?'Mystery: a lighter, a banana-ripening gas and a welding torch all burn "hydrocarbons". What do you think that word means? Sort these to find out.':'Sort the next one.'}</p>
+<div class="big">${SORT[i][0]}</div><div class="two"><button data-a="1">Yes</button><button data-a="0">No</button></div><div class="msg" id="m"></div></div>`;
+document.querySelectorAll('.two button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.a==SORT[i][1];if(ok)S.sc++;document.querySelectorAll('.two button').forEach(x=>x.disabled=true);
+$('#m').className='msg '+(ok?'good':'warn');$('#m').innerHTML=(ok?'Right. ':'Not quite. ')+SORT[i][2]+' <button class="go" id="n">Next</button>';$('#n').onclick=()=>{S.q++;sort()}})}
+
+/* 2: hands builder */
+const SL=k=>k==1?['u','d','o']:k==2?['u','d']:['o'];
+const DEF=[,'<b>Alkane:</b> carbons joined by <b>single bonds</b> only. Every hand is full of hydrogen, so it is <b>saturated</b>.',
+'<b>Alkene:</b> has one <b>C=C double bond</b>. Fewer hydrogens fit, so it is <b>unsaturated</b>.',
+'<b>Alkyne:</b> has one <b>C≡C triple bond</b>. Even fewer hydrogens fit: <b>unsaturated</b>.'];
+function c2(){S.k=1;S.fill={};$('#stage').innerHTML=`<div class="card"><h2>Carbon has 4 hands</h2>
+<p>Each carbon must use all 4 hands. Hands holding the other carbon are used. <b>Tap each open hand to add a hydrogen.</b> Then change the bond and watch what happens. Find all three families.</p>
+<div id="mol"></div>
+<div class="three" id="bk">${[1,2,3].map(k=>`<button data-k="${k}">${['','Single','Double','Triple'][k]} bond</button>`).join('')}</div>
+<div class="msg" id="ms"></div><div id="fct"></div></div>
+<div class="badges">${[1,2,3].map(k=>`<div class="badge" id="bd${k}">${FAM[k]}<br>?</div>`).join('')}</div>
+<button class="go" id="nx" disabled>Next: spot the pattern</button>`;
+document.querySelectorAll('#bk button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,keep=SL(k);let lost=0;
+for(const f in S.fill)if(!keep.includes(f.slice(1))){delete S.fill[f];lost++}
+S.k=k;draw(lost?'Hydrogens popped off! The extra bond needs those hands.':'',lost>0)});
+$('#nx').onclick=()=>show(2);draw('')}
+function draw(msg,shake){const k=S.k,sl=SL(k);let s='';
+for(let j=0;j<k;j++){const o=(j-(k-1)/2)*10;s+=`<line x1="195" x2="365" y1="${110+o}" y2="${110+o}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`}
+let open=0;
+[-1,1].forEach(sd=>{const x=sd<0?195:365;
+sl.forEach(t=>{const key=(sd<0?'L':'R')+t,hx=t=='o'?x+sd*58:x,hy=t=='u'?55:t=='d'?165:110,f=S.fill[key];if(!f)open++;
+s+=`<line x1="${x}" y1="110" x2="${hx}" y2="${hy}" stroke="var(--mut)" stroke-width="3" stroke-dasharray="${f?0:'5 5'}"/>
+<g class="hand" data-key="${key}" tabindex="0" role="button" aria-label="${f?'Remove':'Add'} hydrogen"><circle cx="${hx}" cy="${hy}" r="17" fill="${f?'var(--h)':'var(--card)'}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="${f?0:'4 3'}"/><text x="${hx}" y="${hy+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${f?'#12202b':'var(--mut)'}">${f?'H':'+'}</text></g>`});
+s+=`<circle cx="${x}" cy="110" r="26" fill="var(--c)"/><text x="${x}" y="117" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">C</text>`});
+const m=$('#mol');m.innerHTML=`<svg viewBox="0 0 560 220" role="img" aria-label="Two carbon atoms">${s}</svg>`;
+if(shake){m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
+m.querySelectorAll('.hand').forEach(g=>{const t=()=>{const key=g.dataset.key;S.fill[key]?delete S.fill[key]:S.fill[key]=1;draw('')};g.onclick=t;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();t()}}});
+document.querySelectorAll('#bk button').forEach(b=>{const on=+b.dataset.k==k;b.style.background=on?COL[k]:'';b.style.color=on?'#fff':'';b.style.borderColor=COL[k]});
+const ms=$('#ms');ms.className='msg warn';ms.textContent=msg;
+if(!open){const H=sl.length*2;ms.className='msg good';ms.innerHTML=`All hands full! This molecule has ${H} hydrogens.`;
+if(!S.found[k]){S.found[k]=1;const b=$('#bd'+k);b.classList.add('got');b.style.borderColor=COL[k];b.innerHTML=FAM[k]+'<br>found!';
+$('#fct').insertAdjacentHTML('beforeend',`<div class="fact" style="border-color:${COL[k]}">${DEF[k]}</div>`)}
+if(S.found[1]&&S.found[2]&&S.found[3])$('#nx').disabled=false}
+else if(!msg)ms.textContent=open+' open hand'+(open>1?'s':'')+' left.'}
+
+/* 3: pattern table */
+const ROWS=[['alkane',[6,8,10,12]],['alkene',[4,6,8,10]],['alkyne',[2,4,6,8]]];
+function c3(){$('#stage').innerHTML=`<div class="card"><h2>Crack the hydrogen code</h2>
+<p>With 2 carbons you found 6, 4 and 2 hydrogens. Predict the hydrogens for 3, 4 and 5 carbons. <span class="mut">Tip: add one carbon to the alkane and see what changes.</span></p>
+<table><tr><th>Carbons</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+${ROWS.map((r,i)=>`<tr><th style="color:${COL[i+1]}">${r[0]}</th><td>${r[1][0]}</td>${r[1].slice(1).map((v,j)=>`<td><input type="number" inputmode="numeric" data-a="${v}" aria-label="${r[0]} with ${j+3} carbons"></td>`).join('')}</tr>`).join('')}</table>
+<button class="go" id="ck">Check my code</button><div class="msg" id="m"></div><div id="rule"></div></div>
+<button class="go" id="nx" disabled>Next: the bromine test</button>`;
+$('#nx').onclick=()=>show(3);
+$('#ck').onclick=()=>{let ok=0;const ins=[...document.querySelectorAll('td input')];
+ins.forEach(i=>{const g=i.value!==''&&+i.value==+i.dataset.a;i.style.borderColor=g?'var(--ok)':'var(--bad)';if(g)ok++});
+if(ok<ins.length){$('#m').className='msg warn';$('#m').textContent=ok+' of '+ins.length+' correct. Red boxes need another look.';return}
+$('#m').className='msg good';$('#m').textContent='Code cracked!';$('#nx').disabled=false;
+$('#rule').innerHTML=`<div class="fact"><b>The rule, with n carbons:</b><br><span style="color:var(--a)">Alkane C<sub>n</sub>H<sub>2n+2</sub></span> · <span style="color:var(--e)">Alkene C<sub>n</sub>H<sub>2n</sub></span> · <span style="color:var(--y)">Alkyne C<sub>n</sub>H<sub>2n−2</sub></span><br>Each extra bond between carbons removes 2 hydrogens.</div>`}}
+
+/* 4: bromine test */
+function c4(){const o=[1,2,3].sort(()=>Math.random()-.5);S.tubes=o;S.tested=0;
+$('#stage').innerHTML=`<div class="card"><h2>The bromine water test</h2>
+<p>Three unlabelled tubes. Add orange bromine water to each and watch. Then decide which one is the alkane.</p>
+<div class="tubes">${o.map((k,i)=>`<div><div class="tube"><div class="liq" id="l${i}"></div></div><button data-i="${i}">Tube ${i+1}: add bromine</button><div class="msg" id="r${i}"></div></div>`).join('')}</div>
+<div id="q"></div></div><button class="go" id="nx" disabled>Next: quick check</button>`;
+$('#nx').onclick=()=>show(4);
+document.querySelectorAll('.tubes button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=o[i];b.disabled=true;
+if(k>1){$('#l'+i).classList.add('clr');$('#r'+i).textContent='Turns colourless!'}else $('#r'+i).textContent='Stays orange.';
+if(++S.tested==3){$('#q').innerHTML=`<p><b>Which tube holds the alkane?</b></p><div class="three">${o.map((k,j)=>`<button data-j="${j}">Tube ${j+1}</button>`).join('')}</div><div class="msg" id="qm"></div>`;
+document.querySelectorAll('#q .three button').forEach(x=>x.onclick=()=>{const ok=o[+x.dataset.j]==1;$('#qm').className='msg '+(ok?'good':'warn');
+$('#qm').innerHTML=ok?'Yes! The alkane is <b>saturated</b>: all hands full, nothing for bromine to attach to.<div class="fact">Double and triple bonds can “open up” and add bromine, which removes the orange colour. That is why alkenes and alkynes are called <b>unsaturated</b>.</div>':'Think again: which tube stayed orange?';if(ok)$('#nx').disabled=false})}})}
+
+/* 5: quick check */
+const QZ=[['Which family has only single bonds between carbons?',['alkane','alkene','alkyne'],0,'Alkanes: single bonds only.'],
+['A molecule contains a C≡C bond. It is an…',['alkane','alkene','alkyne'],2,'Triple bond means alkyne.'],
+['C₅H₁₂ is an…',['alkane','alkene','alkyne'],0,'2n+2 = 12 for n=5, so alkane.'],
+['C₃H₆ is an…',['alkane','alkene','alkyne'],1,'2n = 6 for n=3, so alkene.'],
+['Why does an alkane NOT decolourise bromine water?',['It has no double or triple bond to open up','It contains oxygen','It has too few carbons'],0,'It is saturated, so bromine has nothing to attach to.']];
+function c5(){S.q=0;S.sc=0;qz()}
+function qz(){const i=S.q;
+if(i>=QZ.length){$('#stage').innerHTML=`<div class="card"><h2>Case closed: ${S.sc}/${QZ.length}</h2>
+<table><tr><th></th><th>Bond</th><th>Type</th><th>Formula</th></tr>
+<tr><th style="color:var(--a)">Alkane</th><td>C–C</td><td>saturated</td><td>C<sub>n</sub>H<sub>2n+2</sub></td></tr>
+<tr><th style="color:var(--e)">Alkene</th><td>C=C</td><td>unsaturated</td><td>C<sub>n</sub>H<sub>2n</sub></td></tr>
+<tr><th style="color:var(--y)">Alkyne</th><td>C≡C</td><td>unsaturated</td><td>C<sub>n</sub>H<sub>2n−2</sub></td></tr></table>
+<p>Fun fact: ethyne (an alkyne) burns hot enough to weld steel.</p><button id="again">Play again</button></div>`;$('#again').onclick=()=>{S.found={};show(0)};return}
+const q=QZ[i];$('#stage').innerHTML=`<div class="card"><h2>Quick check (${i+1}/${QZ.length})</h2><p><b>${q[0]}</b></p>
+<div class="three" style="grid-template-columns:1fr">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div><div class="msg" id="m"></div></div>`;
+document.querySelectorAll('.three button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.j==q[2];if(ok)S.sc++;document.querySelectorAll('.three button').forEach(x=>x.disabled=true);
+$('#m').className='msg '+(ok?'good':'warn');$('#m').innerHTML=(ok?'Correct. ':'Not quite. ')+q[3]+' <button class="go" id="n">Next</button>';$('#n').onclick=()=>{S.q++;qz()}})}
+show(0);
+</script></body></html>
